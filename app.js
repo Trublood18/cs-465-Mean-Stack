@@ -9,11 +9,12 @@ var indexRouter = require('./app_server/routes/index');
 var travelRouter = require('./app_server/routes/travel');
 var usersRouter = require('./app_server/routes/users');
 
-var db = require('./app_server/models/db');
+var db = require('./app_api/models/db');
 db.connect().catch(function(error) {
   console.error('Unable to connect to MongoDB:', error.message);
 });
 
+var apiRouter = require('./app_api/routes');
 var app = express();
 
 // view engine setup
@@ -29,6 +30,7 @@ app.use(express.urlencoded({ extended: false }));
 app.use(cookieParser());
 
 
+app.use('/api', apiRouter);
 app.use('/', indexRouter);
 app.use('/travel', travelRouter);
 app.use(express.static(path.join(__dirname, 'public')));
