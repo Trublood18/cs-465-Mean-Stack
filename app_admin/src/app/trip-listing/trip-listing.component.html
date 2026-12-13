@@ -1,0 +1,19 @@
+<div class="d-flex flex-wrap align-items-center justify-content-between gap-3 mb-4">
+  <div><h1 class="mb-1">Manage trips</h1><p class="text-secondary mb-0">Create and maintain Travlr Getaways packages.</p></div>
+  <a class="btn btn-primary px-4" routerLink="/add-trip">Add trip</a>
+</div>
+<div *ngIf="message" class="alert alert-success" role="status">{{ message }}</div>
+<div *ngIf="error" class="alert alert-danger" role="alert">{{ error }} <button class="btn btn-sm btn-outline-danger ms-2" (click)="load()">Retry</button></div>
+<section *ngIf="pendingDelete" class="alert alert-warning" aria-label="Confirm trip deletion">
+  <h2 class="h6">Delete {{ pendingDelete.name }}?</h2>
+  <p>This removes the trip from the database and public website.</p>
+  <button class="btn btn-danger me-2" [disabled]="deleting" (click)="deleteTrip()">Confirm delete</button>
+  <button class="btn btn-outline-secondary" [disabled]="deleting" (click)="pendingDelete = null">Cancel</button>
+</section>
+<p *ngIf="loading" role="status">Loading trips…</p>
+<p *ngIf="!loading && !error" class="small text-secondary mb-3">{{ trips.length }} trips</p>
+<p *ngIf="!loading && !error && trips.length === 0">No trips yet. Add your first trip to get started.</p>
+<div class="row g-4">
+  <app-trip-card *ngFor="let trip of trips" class="col-12 col-md-6 col-xl-3"
+    [trip]="trip" [busy]="deleting" (remove)="pendingDelete = $event"></app-trip-card>
+</div>

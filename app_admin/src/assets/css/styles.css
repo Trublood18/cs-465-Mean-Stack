@@ -1,0 +1,8 @@
+@import 'bootstrap/dist/css/bootstrap.min.css';
+:root { --bs-primary: #14636b; --bs-primary-rgb: 20,99,107; }
+body { background: #f3f6f6; color: #213c40; font-family: Arial, sans-serif; }
+h1 { font-size: 2rem; font-weight: 700; letter-spacing: -.035em; }
+.btn-primary { --bs-btn-bg: #14636b; --bs-btn-border-color: #14636b; --bs-btn-hover-bg: #104e55; --bs-btn-hover-border-color: #104e55; --bs-btn-disabled-bg: #14636b; }
+.btn-outline-primary { --bs-btn-color: #14636b; --bs-btn-border-color: #14636b; --bs-btn-hover-bg: #14636b; --bs-btn-hover-border-color: #14636b; }
+.brand-label { font-size: .95rem; color: #49666b; border-left: 1px solid #d4e0e0; padding-left: 1rem; }
+.form-control:focus, .form-select:focus { border-color: #14636b; box-shadow: 0 0 0 .2rem #14636b22; }

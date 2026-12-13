@@ -1,0 +1,5 @@
+.card-img-top { height: 160px; object-fit: cover; }
+.trip-code { color: #567475; font-size: .72rem; letter-spacing: .07em; margin-bottom: .4rem; }
+.price { color: #145b61; font-weight: 700; }
+.price span { font-size: .8rem; font-weight: 400; color: #596b6c; }
+.card-description { font-size: .85rem; color: #526264; line-height: 1.5; }

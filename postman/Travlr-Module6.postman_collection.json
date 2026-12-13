@@ -1,0 +1,463 @@
+{
+  "info": {
+    "name": "Travlr Module Six CRUD",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:3000"
+    }
+  ],
+  "item": [
+    {
+      "name": "Create trip",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/trips",
+        "body": {
+          "mode": "raw",
+          "raw": "{\"code\":\"POSTMAN6TEST\",\"name\":\"Postman CRUD Test\",\"length\":\"5 nights\",\"start\":\"2027-05-15T00:00:00.000Z\",\"resort\":\"Test Resort\",\"perPerson\":\"1200.00\",\"image\":\"reef1.jpg\",\"description\":\"Temporary API verification trip.\"}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Expected status\", () => pm.response.to.have.status(201));",
+              "pm.test(\"Created trip JSON\", () => pm.expect(pm.response.json().code).to.eql(\"POSTMAN6TEST\"));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Reject duplicate code",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/trips",
+        "body": {
+          "mode": "raw",
+          "raw": "{\"code\":\"POSTMAN6TEST\",\"name\":\"Postman CRUD Test\",\"length\":\"5 nights\",\"start\":\"2027-05-15T00:00:00.000Z\",\"resort\":\"Test Resort\",\"perPerson\":\"1200.00\",\"image\":\"reef1.jpg\",\"description\":\"Temporary API verification trip.\"}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Expected status\", () => pm.response.to.have.status(409));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Get trip",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/trips/POSTMAN6TEST"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Expected status\", () => pm.response.to.have.status(200));",
+              "pm.test(\"Trip fields persist\", () => pm.expect(pm.response.json().name).to.eql(\"Postman CRUD Test\"));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Update trip",
+      "request": {
+        "method": "PUT",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/trips/POSTMAN6TEST",
+        "body": {
+          "mode": "raw",
+          "raw": "{\"code\":\"POSTMAN6TEST\",\"name\":\"Updated Postman Trip\",\"length\":\"5 nights\",\"start\":\"2027-05-15T00:00:00.000Z\",\"resort\":\"Test Resort\",\"perPerson\":\"1550.00\",\"image\":\"reef1.jpg\",\"description\":\"Temporary API verification trip.\"}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Expected status\", () => pm.response.to.have.status(200));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Get updated trip",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/trips/POSTMAN6TEST"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Expected status\", () => pm.response.to.have.status(200));",
+              "pm.test(\"Updated values persist\", () => { pm.expect(pm.response.json().name).to.eql(\"Updated Postman Trip\"); pm.expect(pm.response.json().perPerson).to.eql(\"1550.00\"); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Public website includes update",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/travel"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Expected status\", () => pm.response.to.have.status(200));",
+              "pm.test(\"Public HTML reads database update\", () => pm.expect(pm.response.text()).to.include(\"Updated Postman Trip\"));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Reject missing fields",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/trips",
+        "body": {
+          "mode": "raw",
+          "raw": "{\"code\":\"INVALID\"}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Expected status\", () => pm.response.to.have.status(400));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Reject invalid date",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/trips",
+        "body": {
+          "mode": "raw",
+          "raw": "{\"code\":\"INVALIDDATE\",\"name\":\"Postman CRUD Test\",\"length\":\"5 nights\",\"start\":\"bad\",\"resort\":\"Test Resort\",\"perPerson\":\"1200.00\",\"image\":\"reef1.jpg\",\"description\":\"Temporary API verification trip.\"}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Expected status\", () => pm.response.to.have.status(400));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Reject invalid price",
+      "request": {
+        "method": "PUT",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/trips/POSTMAN6TEST",
+        "body": {
+          "mode": "raw",
+          "raw": "{\"code\":\"POSTMAN6TEST\",\"name\":\"Postman CRUD Test\",\"length\":\"5 nights\",\"start\":\"2027-05-15T00:00:00.000Z\",\"resort\":\"Test Resort\",\"perPerson\":\"-10\",\"image\":\"reef1.jpg\",\"description\":\"Temporary API verification trip.\"}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Expected status\", () => pm.response.to.have.status(400));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Reject changing code",
+      "request": {
+        "method": "PUT",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/trips/POSTMAN6TEST",
+        "body": {
+          "mode": "raw",
+          "raw": "{\"code\":\"CHANGED\",\"name\":\"Postman CRUD Test\",\"length\":\"5 nights\",\"start\":\"2027-05-15T00:00:00.000Z\",\"resort\":\"Test Resort\",\"perPerson\":\"1200.00\",\"image\":\"reef1.jpg\",\"description\":\"Temporary API verification trip.\"}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Expected status\", () => pm.response.to.have.status(400));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Reject object injection",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/trips",
+        "body": {
+          "mode": "raw",
+          "raw": "{\"code\":{\"$ne\":null},\"name\":\"Postman CRUD Test\",\"length\":\"5 nights\",\"start\":\"2027-05-15T00:00:00.000Z\",\"resort\":\"Test Resort\",\"perPerson\":\"1200.00\",\"image\":\"reef1.jpg\",\"description\":\"Temporary API verification trip.\"}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Expected status\", () => pm.response.to.have.status(400));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Reject invalid code",
+      "request": {
+        "method": "DELETE",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/trips/bad%21"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Expected status\", () => pm.response.to.have.status(400));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Update missing trip",
+      "request": {
+        "method": "PUT",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/trips/ABSENT6",
+        "body": {
+          "mode": "raw",
+          "raw": "{\"code\":\"ABSENT6\",\"name\":\"Postman CRUD Test\",\"length\":\"5 nights\",\"start\":\"2027-05-15T00:00:00.000Z\",\"resort\":\"Test Resort\",\"perPerson\":\"1200.00\",\"image\":\"reef1.jpg\",\"description\":\"Temporary API verification trip.\"}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Expected status\", () => pm.response.to.have.status(404));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Delete trip",
+      "request": {
+        "method": "DELETE",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/trips/POSTMAN6TEST"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Expected status\", () => pm.response.to.have.status(204));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Get deleted trip",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/trips/POSTMAN6TEST"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Expected status\", () => pm.response.to.have.status(404));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Delete missing trip",
+      "request": {
+        "method": "DELETE",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/trips/POSTMAN6TEST"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Expected status\", () => pm.response.to.have.status(404));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Collection GET",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/trips"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Expected status\", () => pm.response.to.have.status(200));",
+              "pm.test(\"JSON collection\", () => { pm.expect(pm.response.json()).to.be.an(\"array\"); pm.expect(pm.response.json().some(t => t.code === \"POSTMAN6TEST\")).to.eql(false); });"
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

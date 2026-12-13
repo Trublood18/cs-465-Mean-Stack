@@ -43,6 +43,9 @@ app.use(function(req, res, next) {
 
 // error handler
 app.use(function(err, req, res, next) {
+  if (/^\/api(?:\/|$)/i.test(req.path)) {
+    return res.status(err.status || 500).json({ message: 'Invalid API request.' });
+  }
   // set locals, only providing error in development
   res.locals.message = err.message;
   res.locals.error = req.app.get('env') === 'development' ? err : {};

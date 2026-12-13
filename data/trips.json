@@ -5,7 +5,7 @@
     "description": "Gale Reef: Sed et augue lorem. In sit amet placerat arcu. Mauris volutpat ipsum ac justo mollis vel vestibulum orci gravida. Vestibulum sit amet porttitor odio. Nulla facilisi. Fusce at pretium felis. Sed consequat libero ut turpis venenatis ut aliquam risus semper. Etiam convallis mi vel risus pretium sodales. Etiam nunc lorem ullamcorper vitae laoreet.",
     "code": "GALE202701",
     "length": "7 nights",
-    "start": "2027-01-15T00:00:00.000Z",
+    "start": "2027-01-15T00:00:00Z",
     "resort": "Gale Reef Resort",
     "perPerson": "1299.00"
   },
@@ -15,7 +15,7 @@
     "description": "Dawson’s Reef: Integer magna leo, posuere et dignissim vitae, porttitor at odio. Pellentesque a metus nec magna placerat volutpat. Nunc nisi mi, elementum sit amet aliquet quis, tristique quis nisl. Curabitur odio lacus, blandit ut hendrerit vulputate, vulputate at est. Morbi aliquet viverra metus eu consectetur. In lorem dui, elementum sit amet convallis ac, tincidunt vel sapien.",
     "code": "DAWN202702",
     "length": "7 nights",
-    "start": "2027-02-15T00:00:00.000Z",
+    "start": "2027-02-15T00:00:00Z",
     "resort": "Dawson’s Reef Resort",
     "perPerson": "1499.00"
   },
@@ -25,8 +25,18 @@
     "description": "Claire’s REEF: Donec sed felis risus. Nulla facilisi. Donec a orci tellus, et auctor odio. Fusce ac orci nibh, quis semper arcu. Cras orci neque, euismod et accumsan ac, sagittis molestie lorem. Proin odio sapien, elementum at tempor non. Vulputate eget libero. In hac habitasse platea dictumst. Integer purus justo, egestas eu consectetur eu, cursus in tortor. Quisque nec nunc ac mi ultrices iaculis.",
     "code": "CLAR202703",
     "length": "7 nights",
-    "start": "2027-03-15T00:00:00.000Z",
+    "start": "2027-03-15T00:00:00Z",
     "resort": "Claire’s REEF Resort",
     "perPerson": "1599.00"
+  },
+  {
+    "code": "GRIN202704",
+    "name": "Grinnell Reef Adventure",
+    "length": "7 nights",
+    "start": "2027-04-12T00:00:00Z",
+    "resort": "Travlr Coral Cove Resort",
+    "perPerson": "1899.00",
+    "image": "reef2.jpg",
+    "description": "Explore coral gardens and clear Caribbean water on a seven-night reef adventure. Includes guided snorkeling, a sunset coastal boat tour, and an extra day to relax at Coral Cove Resort."
   }
 ]

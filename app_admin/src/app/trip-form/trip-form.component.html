@@ -1,0 +1,24 @@
+<section class="form-panel mx-auto">
+  <a routerLink="/" class="back-link">← Back to trips</a>
+  <h1 class="mt-3">{{ code ? 'Edit trip' : 'Add trip' }}</h1>
+  <p class="text-secondary">{{ code ? 'Update the package details below.' : 'Create a package for the public Travlr website.' }} All fields are required.</p>
+  <p *ngIf="loading" role="status">Loading trip…</p>
+  <div *ngIf="error" class="alert alert-danger" role="alert">{{ error }}</div>
+  <form *ngIf="!loading" [formGroup]="form" (ngSubmit)="save()" class="card border-0 shadow-sm p-4">
+    <div class="row g-3">
+      <div class="col-md-6"><label for="code" class="form-label">Trip code</label>
+        <input id="code" class="form-control" formControlName="code" [readOnly]="!!code" maxlength="64">
+        <small class="text-secondary">{{ code ? 'Trip codes stay fixed after creation.' : 'Use letters, numbers, hyphens, or underscores.' }}</small>
+      </div>
+      <div class="col-md-6"><label for="name" class="form-label">Trip name</label><input id="name" class="form-control" formControlName="name"></div>
+      <div class="col-md-6"><label for="length" class="form-label">Duration</label><input id="length" class="form-control" formControlName="length" placeholder="7 nights"></div>
+      <div class="col-md-6"><label for="start" class="form-label">Departure date</label><input id="start" type="date" class="form-control" formControlName="start"></div>
+      <div class="col-md-6"><label for="resort" class="form-label">Resort</label><input id="resort" class="form-control" formControlName="resort"></div>
+      <div class="col-md-6"><label for="price" class="form-label">Price per person (USD)</label><input id="price" inputmode="decimal" class="form-control" formControlName="perPerson" placeholder="1299.00"></div>
+      <div class="col-12"><label for="image" class="form-label">Trip image</label><select id="image" class="form-select" formControlName="image"><option value="reef1.jpg">Gale Reef</option><option value="reef2.jpg">Dawson’s Reef</option><option value="reef3.jpg">Claire’s Reef</option></select></div>
+      <div class="col-12"><label for="description" class="form-label">Description</label><textarea id="description" rows="4" class="form-control" formControlName="description"></textarea></div>
+    </div>
+    <p *ngIf="form.invalid && form.touched" class="text-danger mt-3 mb-0" role="alert">Complete every field. Check the trip code, date, and nonnegative price with up to two decimal places.</p>
+    <div class="d-flex gap-2 mt-4"><button class="btn btn-primary px-4" [disabled]="saving || form.disabled" type="submit">{{ saving ? 'Saving…' : (code ? 'Save changes' : 'Add trip') }}</button><a routerLink="/" class="btn btn-outline-secondary">Cancel</a></div>
+  </form>
+</section>
