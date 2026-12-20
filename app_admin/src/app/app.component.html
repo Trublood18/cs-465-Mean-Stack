@@ -1,4 +1,5 @@
 <header class="navbar border-bottom bg-white py-3">
   <div class="container"><a routerLink="/" class="navbar-brand d-flex align-items-center gap-3"><img src="/assets/images/logo.png" alt="Travlr Getaways" width="120" height="60"><span class="brand-label">Trip administration</span></a><button *ngIf="auth.token" class="btn btn-outline-secondary" (click)="logout()">Log out</button></div>
 </header>
+<nav *ngIf="auth.token" class="container d-flex gap-4 pt-3" aria-label="Administration"><a routerLink="/">Trips</a><a routerLink="/customers">Customers and reservations</a><a href="http://127.0.0.1:3000/travel" target="_blank" rel="noopener">Public website</a></nav>
 <main class="container py-4 py-lg-5"><router-outlet></router-outlet></main>

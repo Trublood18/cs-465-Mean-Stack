@@ -1,0 +1,11 @@
+<main id="contents" class="customer-panel">
+  <a href="/account/itineraries">← My trips</a><h1>{{booking.trip.name}}</h1><p><strong class="booking-status">{{booking.status}}</strong></p><p class="confirmation">Confirmation: {{booking.confirmation}}</p>
+  <dl class="trip-facts"><dt>Destination</dt><dd>{{booking.trip.location}}</dd><dt>Resort</dt><dd>{{booking.trip.resort}}</dd><dt>Departure</dt><dd>{{booking.departure}}</dd><dt>Duration</dt><dd>{{booking.trip.length}}</dd><dt>Travelers</dt><dd>{{booking.partySize}}</dd><dt>Price per traveler</dt><dd>{{booking.unitPrice}} USD</dd><dt>Reservation total</dt><dd>{{booking.total}} USD</dd></dl>
+  <p>{{booking.trip.description}}</p><h2>Your saved itinerary</h2><p>These details reflect your reservation, including the price agreed at booking.</p>
+  <ol class="trip-schedule">{{#each booking.schedule}}<li><strong>Day {{day}}: {{title}}</strong><p>{{date}}</p><p>{{details}}</p></li>{{/each}}</ol>
+  {{#if error}}<p class="customer-error" role="alert">{{error}}</p>{{/if}}
+  {{#if booking.confirmed}}<section class="reserve-panel"><h2>Cancel this reservation</h2><p>Cancellation changes this reservation to cancelled. Your itinerary remains available for reference.</p>
+    <form method="post" action="/account/itineraries/{{booking._id}}/cancel" class="customer-form"><input type="hidden" name="_csrf" value="{{csrf}}">
+      <label class="checkbox-label"><input type="checkbox" name="confirm" value="yes" required> I confirm that I want to cancel this reservation.</label><button class="cancel-button" type="submit">Cancel reservation</button>
+    </form></section>{{else}}<p>This reservation has been cancelled. <a href="/travel">Browse another getaway</a>.</p>{{/if}}
+</main>

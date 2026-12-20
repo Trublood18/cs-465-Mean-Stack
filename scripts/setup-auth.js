@@ -18,6 +18,8 @@ const User = require('../app_api/models/user');
 (async () => {
   await db.connect();
   await User.init();
+  // All accounts before customer registration existed were provisioned as administrators.
+  await User.collection.updateMany({ role: { $exists: false } }, { $set: { role: 'admin' } });
   const email = (process.env.ADMIN_EMAIL || 'admin@travlr.example').trim().toLowerCase();
   if (await User.exists({ email })) {
     console.log('Admin account already exists for ' + email + '. Its password was preserved.');
@@ -25,7 +27,7 @@ const User = require('../app_api/models/user');
   }
   const password = process.env.ADMIN_PASSWORD || crypto.randomBytes(18).toString('base64url');
   if (password.length < 12 || Buffer.byteLength(password) > 512) throw new Error('Use a password of 12 or more characters, at most 512 bytes.');
-  const user = new User({ name: process.env.ADMIN_NAME || 'Travlr Administrator', email });
+  const user = new User({ name: process.env.ADMIN_NAME || 'Travlr Administrator', email, role: 'admin' });
   await user.setPassword(password);
   await user.save();
   console.log('Admin account created. Save these local login details.');

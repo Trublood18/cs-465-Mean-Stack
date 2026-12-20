@@ -1,0 +1,22 @@
+<main id="contents" class="customer-panel">
+  <a href="/travel">← Browse trips</a><h1>{{trip.name}}</h1><p class="trip-location">{{trip.location}}</p>
+  <img class="trip-hero" src="/images/{{trip.image}}" alt="{{trip.name}}"><p>{{trip.description}}</p>
+  <dl class="trip-facts"><dt>Departure</dt><dd>{{departure}}</dd><dt>Duration</dt><dd>{{trip.length}}</dd><dt>Resort</dt><dd>{{trip.resort}}</dd><dt>Price per traveler</dt><dd>{{price}} USD</dd></dl>
+  <h2>Your itinerary</h2><ol class="trip-schedule">{{#each trip.itinerary}}<li><strong>Day {{day}}: {{title}}</strong><p>{{details}}</p></li>{{else}}<li>Arrival and resort check-in. Contact Travlr for arrival arrangements.</li>{{/each}}</ol>
+  <section class="reserve-panel" aria-labelledby="reserve-title"><h2 id="reserve-title">Reserve this getaway</h2>
+    <p>Your reservation is made with Travlr Getaways. No payment is collected online.</p>
+    {{#if error}}<p role="alert" class="customer-error">{{error}}</p>{{/if}}
+    {{#if bookable}}{{#if customer}}
+      <form method="post" action="/travel/{{trip.code}}/book" class="customer-form">
+        <input type="hidden" name="_csrf" value="{{csrf}}"><input type="hidden" name="requestId" value="{{requestId}}">
+        <input type="hidden" name="expectedPriceCents" value="{{priceCents}}">
+        <label for="partySize">Number of travelers</label><input id="partySize" name="partySize" type="number" min="1" max="10" step="1" value="1" required>
+        <p>The total is {{price}} × the number of travelers. Trip details and your total are saved with your reservation.</p>
+        <p id="booking-total" role="status" data-price-cents="{{priceCents}}">Reservation total: {{price}} USD</p>
+        <button type="submit">Confirm reservation</button>
+      </form>
+    {{else}}<p><a class="customer-button" href="/account/login?next={{nextTrip}}">Sign in to reserve</a> or <a href="/account/register?next={{nextTrip}}">create an account</a>.</p>{{/if}}
+    {{else}}<p>This departure is no longer available for booking.</p>{{/if}}
+  </section>
+</main>
+<script src="/javascripts/customer-booking.js" defer></script>

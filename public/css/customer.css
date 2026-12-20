@@ -1,0 +1,22 @@
+.customer-account { display:flex; justify-content:flex-end; gap:20px; align-items:center; padding:18px 50px 0; font:15px Arial,sans-serif; }
+.customer-account form { margin:0; }.customer-account a { color:#174d53; }
+.customer-account button { background:transparent; color:#174d53; border:0; text-decoration:underline; cursor:pointer; font:inherit; }
+#contents.customer-panel { box-sizing:border-box; background:#fffdf7; padding:32px; margin:25px auto; width:860px; border-radius:8px; color:#263c40; font:16px/1.55 Arial,sans-serif; box-shadow:0 5px 20px #4b361722; }
+.customer-panel h1 { font-size:30px; color:#174d53; margin:0 0 16px; }.customer-panel h2 { font-size:22px; line-height:1.35; color:#174d53; }
+.customer-panel a { color:#145a65; }.customer-panel p { line-height:1.55; }
+.search-form { display:flex; flex-wrap:wrap; align-items:end; gap:14px; background:#edf3ed; padding:20px; border-radius:6px; margin-bottom:28px; }.search-form>div { flex:1 1 150px; }
+.customer-panel label { display:block; font-weight:bold; margin-bottom:6px; }
+.customer-panel input { box-sizing:border-box; width:100%; border:1px solid #829a97; border-radius:4px; padding:11px; font:inherit; background:white; color:#243b3d; }
+.customer-panel input:focus,.customer-panel button:focus,.customer-panel a:focus { outline:3px solid #c9832c; outline-offset:3px; }
+.customer-panel button,.customer-panel a.customer-button { display:inline-block; box-sizing:border-box; background:#185c62; color:white; padding:12px 18px; border:0; border-radius:4px; font:bold 15px Arial,sans-serif; cursor:pointer; text-decoration:none; }
+.customer-panel button:hover,.customer-panel a.customer-button:hover { background:#103f44; }
+.customer-cards { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:24px; }.customer-card { border:1px solid #d5dfd7; border-radius:6px; overflow:hidden; background:white; }
+.customer-card>a img { display:block; width:100%; height:170px; object-fit:cover; }.customer-card>div { padding:18px; }.customer-card h2 { margin-top:0; }.customer-card p { font-size:15px; }
+.customer-error { background:#fff0ed; color:#8b2014; border-left:4px solid #ad3020; padding:14px; }#contents.account-panel { max-width:580px; }
+.customer-form { max-width:490px; display:grid; gap:10px; }.customer-form button { justify-self:start; margin:10px 0; }.form-hint { font-size:14px; margin:0; }
+.trip-hero { width:100%; max-height:300px; object-fit:cover; border-radius:6px; }.trip-facts { display:grid; grid-template-columns:180px 1fr; gap:12px 20px; margin:26px 0; }.trip-facts dt { font-weight:bold; }.trip-facts dd { margin:0; }
+.trip-schedule { padding-left:25px; }.trip-schedule li { margin:20px 0; }.reserve-panel { border-top:1px solid #d5dfd7; margin-top:30px; padding-top:14px; }
+.reservation-card { border:1px solid #ccd9d4; padding:22px; border-radius:6px; margin:24px 0; background:white; }.booking-status { text-transform:capitalize; color:#185c62; }.confirmation { overflow-wrap:anywhere; font-size:14px; }
+.customer-form .checkbox-label { display:flex; gap:10px; font-weight:normal; align-items:start; }.customer-form input[type=checkbox] { width:auto; margin-top:6px; }.customer-panel .cancel-button { background:#943728; }
+@media(max-width:960px) { #page { width:100%; }#contents.customer-panel { width:calc(100% - 28px); padding:24px; }#navigation { max-width:100%; overflow-x:auto; }.customer-account { padding:20px; flex-wrap:wrap; } }
+@media(max-width:600px) { .customer-cards { grid-template-columns:1fr; }.trip-facts { grid-template-columns:1fr; gap:4px; }.trip-facts dd { margin-bottom:12px; } }

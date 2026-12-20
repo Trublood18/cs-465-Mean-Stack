@@ -14,10 +14,20 @@
       <div class="col-md-6"><label for="length" class="form-label">Duration</label><input id="length" class="form-control" formControlName="length" placeholder="7 nights"></div>
       <div class="col-md-6"><label for="start" class="form-label">Departure date</label><input id="start" type="date" class="form-control" formControlName="start"></div>
       <div class="col-md-6"><label for="resort" class="form-label">Resort</label><input id="resort" class="form-control" formControlName="resort"></div>
+      <div class="col-md-6"><label for="location" class="form-label">Location</label><input id="location" class="form-control" formControlName="location" maxlength="120" placeholder="Belize"></div>
       <div class="col-md-6"><label for="price" class="form-label">Price per person (USD)</label><input id="price" inputmode="decimal" class="form-control" formControlName="perPerson" placeholder="1299.00"></div>
       <div class="col-12"><label for="image" class="form-label">Trip image</label><select id="image" class="form-select" formControlName="image"><option value="reef1.jpg">Gale Reef</option><option value="reef2.jpg">Dawson’s Reef</option><option value="reef3.jpg">Claire’s Reef</option></select></div>
       <div class="col-12"><label for="description" class="form-label">Description</label><textarea id="description" rows="4" class="form-control" formControlName="description"></textarea></div>
     </div>
+    <fieldset formArrayName="itinerary" class="mt-4"><legend class="h5">Customer itinerary</legend>
+      <div *ngFor="let stage of stages.controls; let i=index" [formGroupName]="i" class="border rounded p-3 mb-3">
+        <div class="row g-2">
+          <div class="col-md-2"><label [for]="'day-'+i" class="form-label">Day</label><input [id]="'day-'+i" type="number" min="1" max="90" class="form-control" formControlName="day"></div>
+          <div class="col-md-10"><label [for]="'stage-'+i" class="form-label">Activity title</label><input [id]="'stage-'+i" class="form-control" formControlName="title" maxlength="120"></div>
+          <div class="col-12"><label [for]="'details-'+i" class="form-label">Activity details</label><textarea [id]="'details-'+i" class="form-control" formControlName="details" maxlength="1000" rows="2"></textarea></div>
+        </div><button type="button" class="btn btn-sm btn-outline-danger mt-2" [disabled]="stages.length===1" (click)="removeStage(i)">Remove activity</button>
+      </div><button type="button" class="btn btn-outline-secondary" (click)="addStage()" [disabled]="stages.length>=90">Add itinerary activity</button>
+    </fieldset>
     <p *ngIf="form.invalid && form.touched" class="text-danger mt-3 mb-0" role="alert">Complete every field. Check the trip code, date, and nonnegative price with up to two decimal places.</p>
     <div class="d-flex gap-2 mt-4"><button class="btn btn-primary px-4" [disabled]="saving || form.disabled" type="submit">{{ saving ? 'Saving…' : (code ? 'Save changes' : 'Add trip') }}</button><a routerLink="/" class="btn btn-outline-secondary">Cancel</a></div>
   </form>

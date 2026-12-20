@@ -1,20 +1,16 @@
-<div id="contents">
-  <div class="box">
-    <div>
-      <div class="body">
-        <h1>Travel</h1>
-        <ul id="sites">
-          {{#each trips}}
-          <li>
-            <a href="/api/trips/{{code}}"><img src="/images/{{image}}" alt="{{name}}"></a>
-            <h2><a href="/travel">{{name}}</a></h2>
-            <p>{{description}}</p>
-          </li>
-          {{else}}
-          <li><p>No trips are currently available. Please check back soon.</p></li>
-          {{/each}}
-        </ul>
-      </div>
-    </div>
-  </div>
-</div>
+<main id="contents" class="customer-panel">
+  <h1>Find your next getaway</h1><p>Explore our reef escapes. Prices are in USD per traveler.</p>
+  <form method="get" action="/travel" class="search-form">
+    <div><label for="location">Location</label><input id="location" name="location" maxlength="120" value="{{filters.location}}" placeholder="For example, Belize"></div>
+    <div><label for="minPrice">Minimum price (USD)</label><input id="minPrice" name="minPrice" type="number" min="0" max="9999999" step="0.01" value="{{filters.minPrice}}"></div>
+    <div><label for="maxPrice">Maximum price (USD)</label><input id="maxPrice" name="maxPrice" type="number" min="0" max="9999999" step="0.01" value="{{filters.maxPrice}}"></div>
+    <button type="submit">Search trips</button><a href="/travel">Clear filters</a>
+  </form>
+  {{#if error}}<p class="customer-error" role="alert">{{error}}</p>{{/if}}
+  <div class="customer-cards">{{#each trips}}
+    <article class="customer-card"><a href="/travel/{{code}}"><img src="/images/{{image}}" alt="{{name}}"></a>
+      <div><h2><a href="/travel/{{code}}">{{name}}</a></h2><p>{{location}}</p><p>{{departure}} — {{length}}</p>
+      <p><strong>{{price}}</strong> per traveler</p><p>{{description}}</p><a class="customer-button" href="/travel/{{code}}">View trip and reserve</a></div>
+    </article>
+  {{else}}{{#unless error}}<p role="status">No trips match these filters. Try another location or price range.</p>{{/unless}}{{/each}}</div>
+</main>

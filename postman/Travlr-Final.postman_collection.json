@@ -1,0 +1,1581 @@
+{
+  "info": {
+    "name": "Travlr Final Customer Workflows",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:3000"
+    },
+    {
+      "key": "registrationKey",
+      "value": ""
+    },
+    {
+      "key": "stamp",
+      "value": ""
+    },
+    {
+      "key": "adminToken",
+      "value": ""
+    },
+    {
+      "key": "customerToken",
+      "value": ""
+    },
+    {
+      "key": "otherToken",
+      "value": ""
+    },
+    {
+      "key": "customerId",
+      "value": ""
+    },
+    {
+      "key": "bookingId",
+      "value": ""
+    },
+    {
+      "key": "tripCode",
+      "value": ""
+    },
+    {
+      "key": "requestId",
+      "value": ""
+    }
+  ],
+  "event": [
+    {
+      "listen": "prerequest",
+      "script": {
+        "type": "text/javascript",
+        "exec": [
+          "if (!pm.collectionVariables.get('stamp')) pm.collectionVariables.set('stamp',String(Date.now()));"
+        ]
+      }
+    }
+  ],
+  "item": [
+    {
+      "name": "Register a customer; ignore requested admin role",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "auth": {
+          "type": "noauth"
+        },
+        "url": "{{baseUrl}}/api/customer/register",
+        "body": {
+          "mode": "raw",
+          "raw": "{\"name\":\"Final API Customer\",\"email\":\"customer-{{stamp}}@travlr.example\",\"password\":\"FinalCustomer!2026\",\"role\":\"admin\"}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 201',()=>pm.response.to.have.status(201));",
+              "pm.collectionVariables.set('customerToken',pm.response.json().token);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Duplicate customer email",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "auth": {
+          "type": "noauth"
+        },
+        "url": "{{baseUrl}}/api/customer/register",
+        "body": {
+          "mode": "raw",
+          "raw": "{\"name\":\"Final API Customer\",\"email\":\"customer-{{stamp}}@travlr.example\",\"password\":\"FinalCustomer!2026\",\"role\":\"admin\"}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 409',()=>pm.response.to.have.status(409));",
+              ""
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Register second customer",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "auth": {
+          "type": "noauth"
+        },
+        "url": "{{baseUrl}}/api/customer/register",
+        "body": {
+          "mode": "raw",
+          "raw": "{\"name\":\"Other API Customer\",\"email\":\"other-{{stamp}}@travlr.example\",\"password\":\"FinalCustomer!2026\"}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 201',()=>pm.response.to.have.status(201));",
+              "pm.collectionVariables.set('otherToken',pm.response.json().token);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Customer identity excludes secrets and has customer role",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{customerToken}}",
+              "type": "string"
+            }
+          ]
+        },
+        "url": "{{baseUrl}}/api/customer/me"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 200',()=>pm.response.to.have.status(200));",
+              "const u=pm.response.json();pm.collectionVariables.set('customerId',u.id);pm.test('Customer role only and no secrets',()=>{pm.expect(u.role).eq('customer');pm.expect(u).not.have.property('hash');pm.expect(u).not.have.property('salt');});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Customer cannot sign in as administrator",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "auth": {
+          "type": "noauth"
+        },
+        "url": "{{baseUrl}}/api/login",
+        "body": {
+          "mode": "raw",
+          "raw": "{\"name\":\"Final API Customer\",\"email\":\"customer-{{stamp}}@travlr.example\",\"password\":\"FinalCustomer!2026\",\"role\":\"admin\"}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 401',()=>pm.response.to.have.status(401));",
+              ""
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Customer blocked from admin POST /api/trips",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{customerToken}}",
+              "type": "string"
+            }
+          ]
+        },
+        "url": "{{baseUrl}}/api/trips",
+        "body": {
+          "mode": "raw",
+          "raw": "{\"code\":\"FINAL{{stamp}}\",\"name\":\"Final Booking Verification\",\"length\":\"3 nights\",\"start\":\"2029-06-20T00:00:00.000Z\",\"resort\":\"Test Reef Resort\",\"location\":\"Belize\",\"perPerson\":\"123.45\",\"image\":\"reef1.jpg\",\"description\":\"Disposable functional test package.\",\"itinerary\":[{\"day\":1,\"title\":\"Arrival\",\"details\":\"Check in at the reef resort.\"},{\"day\":4,\"title\":\"Departure\",\"details\":\"Check out and depart.\"}]}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 401',()=>pm.response.to.have.status(401));",
+              ""
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Customer blocked from admin PUT /api/trips/GALE202701",
+      "request": {
+        "method": "PUT",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{customerToken}}",
+              "type": "string"
+            }
+          ]
+        },
+        "url": "{{baseUrl}}/api/trips/GALE202701",
+        "body": {
+          "mode": "raw",
+          "raw": "{\"code\":\"FINAL{{stamp}}\",\"name\":\"Final Booking Verification\",\"length\":\"3 nights\",\"start\":\"2029-06-20T00:00:00.000Z\",\"resort\":\"Test Reef Resort\",\"location\":\"Belize\",\"perPerson\":\"123.45\",\"image\":\"reef1.jpg\",\"description\":\"Disposable functional test package.\",\"itinerary\":[{\"day\":1,\"title\":\"Arrival\",\"details\":\"Check in at the reef resort.\"},{\"day\":4,\"title\":\"Departure\",\"details\":\"Check out and depart.\"}]}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 401',()=>pm.response.to.have.status(401));",
+              ""
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Customer blocked from admin DELETE /api/trips/GALE202701",
+      "request": {
+        "method": "DELETE",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{customerToken}}",
+              "type": "string"
+            }
+          ]
+        },
+        "url": "{{baseUrl}}/api/trips/GALE202701",
+        "body": {
+          "mode": "raw",
+          "raw": "{\"code\":\"FINAL{{stamp}}\",\"name\":\"Final Booking Verification\",\"length\":\"3 nights\",\"start\":\"2029-06-20T00:00:00.000Z\",\"resort\":\"Test Reef Resort\",\"location\":\"Belize\",\"perPerson\":\"123.45\",\"image\":\"reef1.jpg\",\"description\":\"Disposable functional test package.\",\"itinerary\":[{\"day\":1,\"title\":\"Arrival\",\"details\":\"Check in at the reef resort.\"},{\"day\":4,\"title\":\"Departure\",\"details\":\"Check out and depart.\"}]}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 401',()=>pm.response.to.have.status(401));",
+              ""
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Customer blocked from admin GET /api/admin/customers",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{customerToken}}",
+              "type": "string"
+            }
+          ]
+        },
+        "url": "{{baseUrl}}/api/admin/customers"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 401',()=>pm.response.to.have.status(401));",
+              ""
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Customer blocked from admin GET /api/admin/bookings",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{customerToken}}",
+              "type": "string"
+            }
+          ]
+        },
+        "url": "{{baseUrl}}/api/admin/bookings"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 401',()=>pm.response.to.have.status(401));",
+              ""
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Register temporary administrator",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "X-Registration-Key",
+            "value": "{{registrationKey}}"
+          }
+        ],
+        "auth": {
+          "type": "noauth"
+        },
+        "url": "{{baseUrl}}/api/register",
+        "body": {
+          "mode": "raw",
+          "raw": "{\"name\":\"Final API Administrator\",\"email\":\"admin-{{stamp}}@travlr.example\",\"password\":\"FinalAdmin!2026\"}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 201',()=>pm.response.to.have.status(201));",
+              "pm.collectionVariables.set('adminToken',pm.response.json().token);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Administrator cannot enter customer API",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{adminToken}}",
+              "type": "string"
+            }
+          ]
+        },
+        "url": "{{baseUrl}}/api/customer/me"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 401',()=>pm.response.to.have.status(401));",
+              ""
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Wrong customer password",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "auth": {
+          "type": "noauth"
+        },
+        "url": "{{baseUrl}}/api/customer/login",
+        "body": {
+          "mode": "raw",
+          "raw": "{\"name\":\"Final API Customer\",\"email\":\"customer-{{stamp}}@travlr.example\",\"password\":\"IncorrectPassword2026!\",\"role\":\"admin\"}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 401',()=>pm.response.to.have.status(401));",
+              ""
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Customer sign-in",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "auth": {
+          "type": "noauth"
+        },
+        "url": "{{baseUrl}}/api/customer/login",
+        "body": {
+          "mode": "raw",
+          "raw": "{\"name\":\"Final API Customer\",\"email\":\"customer-{{stamp}}@travlr.example\",\"password\":\"FinalCustomer!2026\",\"role\":\"admin\"}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 200',()=>pm.response.to.have.status(200));",
+              "pm.collectionVariables.set('customerToken',pm.response.json().token);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Admin creates trip with destination and itinerary",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{adminToken}}",
+              "type": "string"
+            }
+          ]
+        },
+        "url": "{{baseUrl}}/api/trips",
+        "body": {
+          "mode": "raw",
+          "raw": "{\"code\":\"FINAL{{stamp}}\",\"name\":\"Final Booking Verification\",\"length\":\"3 nights\",\"start\":\"2029-06-20T00:00:00.000Z\",\"resort\":\"Test Reef Resort\",\"location\":\"Belize\",\"perPerson\":\"123.45\",\"image\":\"reef1.jpg\",\"description\":\"Disposable functional test package.\",\"itinerary\":[{\"day\":1,\"title\":\"Arrival\",\"details\":\"Check in at the reef resort.\"},{\"day\":4,\"title\":\"Departure\",\"details\":\"Check out and depart.\"}]}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 201',()=>pm.response.to.have.status(201));",
+              ""
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Combined inclusive location and numeric price search",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "auth": {
+          "type": "noauth"
+        },
+        "url": "{{baseUrl}}/api/trips?location=belize&minPrice=123.45&maxPrice=123.45"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 200',()=>pm.response.to.have.status(200));",
+              "pm.test('Expected filtered trip',()=>{const a=pm.response.json();pm.expect(a.some(t=>t.code==='FINAL'+pm.collectionVariables.get('stamp'))).eq(true);pm.expect(a.every(t=>t.location.toLowerCase().includes('belize')&&Number(t.perPerson)===123.45)).eq(true);});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Empty search result",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "auth": {
+          "type": "noauth"
+        },
+        "url": "{{baseUrl}}/api/trips?location=NoSuchIsland999"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 200',()=>pm.response.to.have.status(200));",
+              "pm.test('No matches',()=>pm.expect(pm.response.json()).deep.eq([]));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Reversed price range",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "auth": {
+          "type": "noauth"
+        },
+        "url": "{{baseUrl}}/api/trips?minPrice=500&maxPrice=100"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 400',()=>pm.response.to.have.status(400));",
+              ""
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Non-numeric price",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "auth": {
+          "type": "noauth"
+        },
+        "url": "{{baseUrl}}/api/trips?maxPrice=abc"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 400',()=>pm.response.to.have.status(400));",
+              ""
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Unauthenticated booking",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "auth": {
+          "type": "noauth"
+        },
+        "url": "{{baseUrl}}/api/customer/bookings",
+        "body": {
+          "mode": "raw",
+          "raw": "{\"tripCode\":\"FINAL{{stamp}}\",\"partySize\":2,\"expectedPriceCents\":12345,\"requestId\":\"reservation-{{stamp}}\",\"totalCents\":1}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 401',()=>pm.response.to.have.status(401));",
+              ""
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Invalid traveler count",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{customerToken}}",
+              "type": "string"
+            }
+          ]
+        },
+        "url": "{{baseUrl}}/api/customer/bookings",
+        "body": {
+          "mode": "raw",
+          "raw": "{\"tripCode\":\"FINAL{{stamp}}\",\"partySize\":0,\"expectedPriceCents\":12345,\"requestId\":\"reservation-{{stamp}}\",\"totalCents\":1}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 400',()=>pm.response.to.have.status(400));",
+              ""
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Stale quoted price rejected",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{customerToken}}",
+              "type": "string"
+            }
+          ]
+        },
+        "url": "{{baseUrl}}/api/customer/bookings",
+        "body": {
+          "mode": "raw",
+          "raw": "{\"tripCode\":\"FINAL{{stamp}}\",\"partySize\":2,\"expectedPriceCents\":1,\"requestId\":\"reservation-{{stamp}}\",\"totalCents\":1}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 409',()=>pm.response.to.have.status(409));",
+              ""
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Create priced reservation from server data",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{customerToken}}",
+              "type": "string"
+            }
+          ]
+        },
+        "url": "{{baseUrl}}/api/customer/bookings",
+        "body": {
+          "mode": "raw",
+          "raw": "{\"tripCode\":\"FINAL{{stamp}}\",\"partySize\":2,\"expectedPriceCents\":12345,\"requestId\":\"reservation-{{stamp}}\",\"totalCents\":1}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 201',()=>pm.response.to.have.status(201));",
+              "const b=pm.response.json();pm.collectionVariables.set('bookingId',b._id);pm.test('Server price and itinerary saved',()=>{pm.expect(b.totalCents).eq(24690);pm.expect(b.status).eq('confirmed');pm.expect(b.trip.itinerary.length).eq(2);pm.expect(b.confirmation).match(/^TRV-/);});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Retry returns same booking",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{customerToken}}",
+              "type": "string"
+            }
+          ]
+        },
+        "url": "{{baseUrl}}/api/customer/bookings",
+        "body": {
+          "mode": "raw",
+          "raw": "{\"tripCode\":\"FINAL{{stamp}}\",\"partySize\":2,\"expectedPriceCents\":12345,\"requestId\":\"reservation-{{stamp}}\",\"totalCents\":1}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 200',()=>pm.response.to.have.status(200));",
+              "pm.test('Idempotent booking',()=>pm.expect(pm.response.json()._id).eq(pm.collectionVariables.get('bookingId')));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Reusing request ID with different party rejected",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{customerToken}}",
+              "type": "string"
+            }
+          ]
+        },
+        "url": "{{baseUrl}}/api/customer/bookings",
+        "body": {
+          "mode": "raw",
+          "raw": "{\"tripCode\":\"FINAL{{stamp}}\",\"partySize\":3,\"expectedPriceCents\":12345,\"requestId\":\"reservation-{{stamp}}\",\"totalCents\":1}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 409',()=>pm.response.to.have.status(409));",
+              ""
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Second active booking for same customer and trip rejected",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{customerToken}}",
+              "type": "string"
+            }
+          ]
+        },
+        "url": "{{baseUrl}}/api/customer/bookings",
+        "body": {
+          "mode": "raw",
+          "raw": "{\"tripCode\":\"FINAL{{stamp}}\",\"partySize\":2,\"expectedPriceCents\":12345,\"requestId\":\"duplicate-{{stamp}}\",\"totalCents\":1}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 409',()=>pm.response.to.have.status(409));",
+              ""
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Other customer cannot read reservation",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{otherToken}}",
+              "type": "string"
+            }
+          ]
+        },
+        "url": "{{baseUrl}}/api/customer/bookings/{{bookingId}}"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 404',()=>pm.response.to.have.status(404));",
+              ""
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Other customer cannot cancel reservation",
+      "request": {
+        "method": "PUT",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{otherToken}}",
+              "type": "string"
+            }
+          ]
+        },
+        "url": "{{baseUrl}}/api/customer/bookings/{{bookingId}}/cancel",
+        "body": {
+          "mode": "raw",
+          "raw": "{}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 404',()=>pm.response.to.have.status(404));",
+              ""
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Other customer sees no bookings",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{otherToken}}",
+              "type": "string"
+            }
+          ]
+        },
+        "url": "{{baseUrl}}/api/customer/bookings"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 200',()=>pm.response.to.have.status(200));",
+              "pm.test('Other account isolated',()=>pm.expect(pm.response.json()).deep.eq([]));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Admin changes catalog price",
+      "request": {
+        "method": "PUT",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{adminToken}}",
+              "type": "string"
+            }
+          ]
+        },
+        "url": "{{baseUrl}}/api/trips/FINAL{{stamp}}",
+        "body": {
+          "mode": "raw",
+          "raw": "{\"code\":\"FINAL{{stamp}}\",\"name\":\"Final Booking Verification\",\"length\":\"3 nights\",\"start\":\"2029-06-20T00:00:00.000Z\",\"resort\":\"Test Reef Resort\",\"location\":\"Belize\",\"perPerson\":\"999.00\",\"image\":\"reef1.jpg\",\"description\":\"Disposable functional test package.\",\"itinerary\":[{\"day\":1,\"title\":\"Arrival\",\"details\":\"Check in at the reef resort.\"},{\"day\":4,\"title\":\"Departure\",\"details\":\"Check out and depart.\"}]}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 200',()=>pm.response.to.have.status(200));",
+              ""
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Saved reservation retains agreed price",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{customerToken}}",
+              "type": "string"
+            }
+          ]
+        },
+        "url": "{{baseUrl}}/api/customer/bookings/{{bookingId}}"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 200',()=>pm.response.to.have.status(200));",
+              "pm.test('Snapshot price unchanged',()=>{pm.expect(pm.response.json().totalCents).eq(24690);pm.expect(pm.response.json().pricePerPersonCents).eq(12345);});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Admin can list customer directory",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{adminToken}}",
+              "type": "string"
+            }
+          ]
+        },
+        "url": "{{baseUrl}}/api/admin/customers"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 200',()=>pm.response.to.have.status(200));",
+              "pm.test('Directory contains customer without secrets',()=>{const u=pm.response.json().find(u=>u._id===pm.collectionVariables.get('customerId'));pm.expect(u).exist;pm.expect(u).not.have.property('hash');pm.expect(u).not.have.property('salt');});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Admin updates customer contact",
+      "request": {
+        "method": "PUT",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{adminToken}}",
+              "type": "string"
+            }
+          ]
+        },
+        "url": "{{baseUrl}}/api/admin/customers/{{customerId}}",
+        "body": {
+          "mode": "raw",
+          "raw": "{\"name\":\"Updated API Customer\",\"email\":\"customer-{{stamp}}@travlr.example\",\"role\":\"admin\"}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 200',()=>pm.response.to.have.status(200));",
+              ""
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Customer role remains customer after contact update",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{customerToken}}",
+              "type": "string"
+            }
+          ]
+        },
+        "url": "{{baseUrl}}/api/customer/me"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 200',()=>pm.response.to.have.status(200));",
+              "pm.test('Updated contact; role preserved',()=>{pm.expect(pm.response.json().name).eq('Updated API Customer');pm.expect(pm.response.json().role).eq('customer');});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Admin lists reservations",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{adminToken}}",
+              "type": "string"
+            }
+          ]
+        },
+        "url": "{{baseUrl}}/api/admin/bookings"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 200',()=>pm.response.to.have.status(200));",
+              "pm.test('Booking visible to admin',()=>pm.expect(pm.response.json().some(b=>b._id===pm.collectionVariables.get('bookingId'))).eq(true));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Customer cancels reservation",
+      "request": {
+        "method": "PUT",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{customerToken}}",
+              "type": "string"
+            }
+          ]
+        },
+        "url": "{{baseUrl}}/api/customer/bookings/{{bookingId}}/cancel",
+        "body": {
+          "mode": "raw",
+          "raw": "{}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 200',()=>pm.response.to.have.status(200));",
+              "pm.test('Cancelled with timestamp',()=>{pm.expect(pm.response.json().status).eq('cancelled');pm.expect(pm.response.json().cancelledAt).exist;});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Repeated cancellation is safe",
+      "request": {
+        "method": "PUT",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{customerToken}}",
+              "type": "string"
+            }
+          ]
+        },
+        "url": "{{baseUrl}}/api/customer/bookings/{{bookingId}}/cancel",
+        "body": {
+          "mode": "raw",
+          "raw": "{}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 200',()=>pm.response.to.have.status(200));",
+              ""
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Rebook after cancellation with new request",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{customerToken}}",
+              "type": "string"
+            }
+          ]
+        },
+        "url": "{{baseUrl}}/api/customer/bookings",
+        "body": {
+          "mode": "raw",
+          "raw": "{\"tripCode\":\"FINAL{{stamp}}\",\"partySize\":2,\"expectedPriceCents\":99900,\"requestId\":\"rebook-{{stamp}}\",\"totalCents\":1}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 201',()=>pm.response.to.have.status(201));",
+              "pm.collectionVariables.set('newBookingId',pm.response.json()._id);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Admin cancels second reservation",
+      "request": {
+        "method": "PUT",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{adminToken}}",
+              "type": "string"
+            }
+          ]
+        },
+        "url": "{{baseUrl}}/api/admin/bookings/{{newBookingId}}/cancel",
+        "body": {
+          "mode": "raw",
+          "raw": "{}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 200',()=>pm.response.to.have.status(200));",
+              ""
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Past departure trip update",
+      "request": {
+        "method": "PUT",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{adminToken}}",
+              "type": "string"
+            }
+          ]
+        },
+        "url": "{{baseUrl}}/api/trips/FINAL{{stamp}}",
+        "body": {
+          "mode": "raw",
+          "raw": "{\"code\":\"FINAL{{stamp}}\",\"name\":\"Final Booking Verification\",\"length\":\"3 nights\",\"start\":\"2020-01-01T00:00:00.000Z\",\"resort\":\"Test Reef Resort\",\"location\":\"Belize\",\"perPerson\":\"123.45\",\"image\":\"reef1.jpg\",\"description\":\"Disposable functional test package.\",\"itinerary\":[{\"day\":1,\"title\":\"Arrival\",\"details\":\"Check in at the reef resort.\"},{\"day\":4,\"title\":\"Departure\",\"details\":\"Check out and depart.\"}]}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 200',()=>pm.response.to.have.status(200));",
+              ""
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Past departure cannot be booked",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{customerToken}}",
+              "type": "string"
+            }
+          ]
+        },
+        "url": "{{baseUrl}}/api/customer/bookings",
+        "body": {
+          "mode": "raw",
+          "raw": "{\"tripCode\":\"FINAL{{stamp}}\",\"partySize\":2,\"expectedPriceCents\":12345,\"requestId\":\"past-trip-{{stamp}}\",\"totalCents\":1}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 409',()=>pm.response.to.have.status(409));",
+              ""
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Admin deletes temporary catalog trip",
+      "request": {
+        "method": "DELETE",
+        "header": [],
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{adminToken}}",
+              "type": "string"
+            }
+          ]
+        },
+        "url": "{{baseUrl}}/api/trips/FINAL{{stamp}}"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 204',()=>pm.response.to.have.status(204));",
+              ""
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Saved itinerary survives catalog deletion",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{customerToken}}",
+              "type": "string"
+            }
+          ]
+        },
+        "url": "{{baseUrl}}/api/customer/bookings/{{bookingId}}"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 200',()=>pm.response.to.have.status(200));",
+              "pm.test('Snapshot preserved',()=>{pm.expect(pm.response.json().trip.name).eq('Final Booking Verification');pm.expect(pm.response.json().trip.itinerary.length).eq(2);});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Customer web form uses protected cookie and hidden CSRF token",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/account/register",
+        "auth": {
+          "type": "noauth"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 200',()=>pm.response.to.have.status(200));",
+              "pm.test('Protected form and cookie',()=>{pm.expect(pm.response.text()).includes('name=\"_csrf\"');const cookie=pm.response.headers.get('Set-Cookie');pm.expect(cookie).includes('HttpOnly');pm.expect(cookie).includes('SameSite=Lax');});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Web POST without CSRF token is rejected",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/account/register",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/x-www-form-urlencoded"
+          }
+        ],
+        "body": {
+          "mode": "urlencoded",
+          "urlencoded": [
+            {
+              "key": "name",
+              "value": "Invalid CSRF customer"
+            },
+            {
+              "key": "email",
+              "value": "csrf@example.com"
+            },
+            {
+              "key": "password",
+              "value": "CustomerPassword!2026"
+            }
+          ]
+        },
+        "auth": {
+          "type": "noauth"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 403',()=>pm.response.to.have.status(403));",
+              ""
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

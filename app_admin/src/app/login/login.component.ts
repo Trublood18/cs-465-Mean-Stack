@@ -29,7 +29,7 @@ export class LoginComponent {
     this.auth.login(email.trim(), password).subscribe({
       next: () => {
         const requested = this.route.snapshot.queryParamMap.get('returnUrl') || '/';
-        const destination = requested === '/' || /^\/add-trip(?:\?|$)/.test(requested) ||
+        const destination = requested === '/' || requested === '/customers' || /^\/add-trip(?:\?|$)/.test(requested) ||
           /^\/edit-trip\/[A-Za-z0-9_-]{1,64}(?:\?|$)/.test(requested) ? requested : '/';
         this.router.navigateByUrl(destination);
       },

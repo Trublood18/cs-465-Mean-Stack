@@ -1,0 +1,11 @@
+const router = require('express').Router();
+const customer = require('../controllers/customer');
+router.get('/register', customer.authPage(true));
+router.post('/register', customer.csrf, customer.authenticate(true));
+router.get('/login', customer.authPage(false));
+router.post('/login', customer.csrf, customer.authenticate(false));
+router.post('/logout', customer.csrf, customer.logout);
+router.get('/itineraries', customer.requireCustomer, customer.itineraries);
+router.get('/itineraries/:bookingId', customer.requireCustomer, customer.itinerary);
+router.post('/itineraries/:bookingId/cancel', customer.csrf, customer.requireCustomer, customer.cancel);
+module.exports = router;

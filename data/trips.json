@@ -7,7 +7,35 @@
     "length": "7 nights",
     "start": "2027-01-15T00:00:00Z",
     "resort": "Gale Reef Resort",
-    "perPerson": "1299.00"
+    "perPerson": "1299.00",
+    "location": "Belize",
+    "itinerary": [
+      {
+        "day": 1,
+        "title": "Arrival and resort check-in",
+        "details": "Arrive in Belize and check in at Gale Reef Resort. Review the week’s plans with the Travlr host."
+      },
+      {
+        "day": 2,
+        "title": "Guided reef exploration",
+        "details": "Join a guided snorkeling excursion to discover the local coral gardens. Meet at the resort activity desk for departure details."
+      },
+      {
+        "day": 4,
+        "title": "Coastal discovery",
+        "details": "Enjoy a coastal boat outing and time to explore the destination at your own pace."
+      },
+      {
+        "day": 7,
+        "title": "Leisure day",
+        "details": "Relax at the resort or choose optional local activities. Additional purchases are arranged separately."
+      },
+      {
+        "day": 8,
+        "title": "Departure",
+        "details": "Check out after your seven-night stay. Contact Travlr for onward travel arrangements."
+      }
+    ]
   },
   {
     "name": "Dawson’s Reef",
@@ -17,7 +45,35 @@
     "length": "7 nights",
     "start": "2027-02-15T00:00:00Z",
     "resort": "Dawson’s Reef Resort",
-    "perPerson": "1499.00"
+    "perPerson": "1499.00",
+    "location": "Cozumel, Mexico",
+    "itinerary": [
+      {
+        "day": 1,
+        "title": "Arrival and resort check-in",
+        "details": "Arrive in Cozumel, Mexico and check in at Dawson’s Reef Resort. Review the week’s plans with the Travlr host."
+      },
+      {
+        "day": 2,
+        "title": "Guided reef exploration",
+        "details": "Join a guided snorkeling excursion to discover the local coral gardens. Meet at the resort activity desk for departure details."
+      },
+      {
+        "day": 4,
+        "title": "Coastal discovery",
+        "details": "Enjoy a coastal boat outing and time to explore the destination at your own pace."
+      },
+      {
+        "day": 7,
+        "title": "Leisure day",
+        "details": "Relax at the resort or choose optional local activities. Additional purchases are arranged separately."
+      },
+      {
+        "day": 8,
+        "title": "Departure",
+        "details": "Check out after your seven-night stay. Contact Travlr for onward travel arrangements."
+      }
+    ]
   },
   {
     "name": "Claire’s REEF",
@@ -27,7 +83,35 @@
     "length": "7 nights",
     "start": "2027-03-15T00:00:00Z",
     "resort": "Claire’s REEF Resort",
-    "perPerson": "1599.00"
+    "perPerson": "1599.00",
+    "location": "Grand Cayman",
+    "itinerary": [
+      {
+        "day": 1,
+        "title": "Arrival and resort check-in",
+        "details": "Arrive in Grand Cayman and check in at Claire’s REEF Resort. Review the week’s plans with the Travlr host."
+      },
+      {
+        "day": 2,
+        "title": "Guided reef exploration",
+        "details": "Join a guided snorkeling excursion to discover the local coral gardens. Meet at the resort activity desk for departure details."
+      },
+      {
+        "day": 4,
+        "title": "Coastal discovery",
+        "details": "Enjoy a coastal boat outing and time to explore the destination at your own pace."
+      },
+      {
+        "day": 7,
+        "title": "Leisure day",
+        "details": "Relax at the resort or choose optional local activities. Additional purchases are arranged separately."
+      },
+      {
+        "day": 8,
+        "title": "Departure",
+        "details": "Check out after your seven-night stay. Contact Travlr for onward travel arrangements."
+      }
+    ]
   },
   {
     "code": "GRIN202704",
@@ -37,6 +121,34 @@
     "resort": "Travlr Coral Cove Resort",
     "perPerson": "1899.00",
     "image": "reef2.jpg",
-    "description": "Explore coral gardens and clear Caribbean water on a seven-night reef adventure. Includes guided snorkeling, a sunset coastal boat tour, and an extra day to relax at Coral Cove Resort."
+    "description": "Explore coral gardens and clear Caribbean water on a seven-night reef adventure. Includes guided snorkeling, a sunset coastal boat tour, and an extra day to relax at Coral Cove Resort.",
+    "location": "Belize",
+    "itinerary": [
+      {
+        "day": 1,
+        "title": "Arrival and resort check-in",
+        "details": "Arrive in Belize and check in at Travlr Coral Cove Resort. Review the week’s plans with the Travlr host."
+      },
+      {
+        "day": 2,
+        "title": "Guided reef exploration",
+        "details": "Join a guided snorkeling excursion to discover the local coral gardens. Meet at the resort activity desk for departure details."
+      },
+      {
+        "day": 4,
+        "title": "Coastal discovery",
+        "details": "Enjoy a coastal boat outing and time to explore the destination at your own pace."
+      },
+      {
+        "day": 7,
+        "title": "Leisure day",
+        "details": "Relax at the resort or choose optional local activities. Additional purchases are arranged separately."
+      },
+      {
+        "day": 8,
+        "title": "Departure",
+        "details": "Check out after your seven-night stay. Contact Travlr for onward travel arrangements."
+      }
+    ]
   }
 ]

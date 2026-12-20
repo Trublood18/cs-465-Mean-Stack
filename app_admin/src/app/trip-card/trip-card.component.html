@@ -4,6 +4,7 @@
     <p class="trip-code">{{ trip.code }}</p>
     <h2 class="h5">{{ trip.name }}</h2>
     <p class="text-secondary mb-2">{{ trip.resort }}</p>
+    <p *ngIf="trip.location" class="small mb-2">{{ trip.location }}</p>
     <p class="small mb-2">{{ trip.length }} · {{ trip.start | date:'mediumDate':'UTC' }}</p>
     <p class="price">{{ trip.perPerson | currency:'USD' }} <span>per person</span></p>
     <p class="card-description">{{ trip.description }}</p>

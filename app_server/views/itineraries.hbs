@@ -1,0 +1,7 @@
+<main id="contents" class="customer-panel"><h1>My trips</h1><p>Your reservations and saved travel plans.</p>
+  {{#each bookings}}<article class="reservation-card">
+    <h2><a href="/account/itineraries/{{_id}}">{{trip.name}}</a></h2><p><strong class="booking-status">{{status}}</strong> — {{trip.location}}</p>
+    <p>{{departure}} — {{trip.length}} — {{partySize}} traveler(s)</p><p>Total: <strong>{{total}} USD</strong></p>
+    <p class="confirmation">Confirmation: {{confirmation}}</p><a href="/account/itineraries/{{_id}}">View itinerary and reservation</a>
+  </article>{{else}}<p>You have no reservations yet. <a href="/travel">Find your next getaway</a>.</p>{{/each}}
+</main>

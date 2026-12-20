@@ -1,26 +1,30 @@
-# Travlr Getaways Module Seven
+# Travlr Getaways Final Project
 
 Author: Travise Grinnell
 
-Express serves the public website on port 3000. Angular serves the admin SPA
-on port 4200 and proxies /api to Express. Both use the MongoDB travlr database.
+The MEAN application includes a public Express/HBS customer website, an Angular
+administrator SPA, an Express REST API, and Mongoose models for MongoDB.
 
-## Run locally
+## Start the application
 
-Install Node.js 20 and start MongoDB at mongodb://127.0.0.1:27017.
-From the website root, run:
+Use Node.js 20 and MongoDB. Start MongoDB at mongodb://127.0.0.1:27017.
+From the website root:
 
     npm install
     npm run setup-auth
     npm run seed
     npm start
 
-setup-auth creates a local .env with random JWT and registration secrets and
-creates admin@travlr.example with a random password printed once in the terminal.
-Save that password before closing the terminal. Running setup again preserves
-existing accounts. To create a named account instead, set ADMIN_EMAIL,
-ADMIN_NAME, and ADMIN_PASSWORD in PowerShell before running setup-auth.
-Passwords require at least 12 characters and at most 512 UTF-8 bytes.
+setup-auth generates local JWT and administrator-registration secrets in .env.
+On a fresh database, it creates admin@travlr.example with a random password
+printed once in the terminal. Save those login details. To create a named
+administrator, set ADMIN_EMAIL, ADMIN_NAME, and ADMIN_PASSWORD before setup.
+Existing accounts retain their passwords.
+
+When upgrading from Module Seven, run setup-auth before starting Express.
+It migrates accounts without a role to admin: every account in that older
+version was an administrator. New public registrations always have the
+customer role; clients cannot set or change that role.
 
 In a second terminal:
 
@@ -28,81 +32,150 @@ In a second terminal:
     npm install
     npm start
 
-Open http://127.0.0.1:4200 and sign in with the setup account.
-The public website remains available at http://127.0.0.1:3000/travel.
-To build Angular for production, run npm run build inside app_admin.
+Customer website: http://127.0.0.1:3000/travel
+Administrator SPA: http://127.0.0.1:4200
+Production build: run npm run build inside app_admin.
 
-## Authentication and structure
+## Customer features
 
-app_api/models/user.js defines the Mongoose user model and password and token
-methods. Passwords are stored as salted scrypt hashes, never plaintext.
-Passport Local authenticates the email and password. jsonwebtoken issues
-one-hour tokens, and middleware validates their signature, expiry, issuer,
-audience, and user identity before permitting administrative requests.
+- Search trips by case-insensitive location and minimum/maximum USD price.
+  Filters combine and include the exact price boundaries; invalid ranges
+  return a useful error and unmatched searches show an empty result.
+- Open a trip to review its destination, departure date, resort, duration,
+  price, and itinerary activities.
+- Register at /account/register or sign in at /account/login. Passwords require
+  at least 12 characters and at most 512 UTF-8 bytes. Email addresses are unique.
+- Reserve a future departure for 1–10 travelers. The page displays a calculated
+  total before confirmation; the API verifies the quoted unit price and
+  computes the final total from stored trip pricing in integer cents.
+- View reservations at /account/itineraries and open their dated itineraries.
+  A booking stores its confirmation number, party size, total, and trip
+  snapshot, so later catalog edits or deletion do not rewrite travel history.
+- Cancel a reservation before departure using the confirmation checkbox.
+  Cancelled itineraries remain accessible. A customer cannot read or cancel
+  another customer's reservation.
 
-Angular provides a login component, authentication service, route guard, and
-HTTP interceptor. Tokens stay in sessionStorage and are cleared on logout,
-expiry, or a rejected authenticated request. The guard redirects visitors to
-login; the API independently enforces authorization on every trip mutation.
+These are travel-agency reservations stored in MongoDB. No online payment,
+external hotel/airline inventory, or email delivery is involved. The sample
+packages and schedules are fictional. One active reservation per customer and
+trip is allowed; additional travelers belong in that reservation. A cancelled
+trip can be booked again with a new request ID.
 
-TripListingComponent and reusable TripCardComponent display the packages.
-TripDataService performs CRUD requests; TripFormComponent handles adding and
-editing with reactive validation. The public MVC controller retrieves trips
-from the API and renders HBS views without administrator login.
+## Administrator features
 
-## API endpoints
+After login, the Angular SPA supports trip CRUD, destination editing, and
+itinerary activity editing with reusable cards and reactive forms. The
+Customers and reservations page lists customers, edits their name and email,
+reviews reservation totals and statuses, and cancels future reservations after
+confirmation. Contact editing cannot grant privileges or alter passwords.
 
-| Method | URL | Access and behavior |
-| --- | --- | --- |
-| POST | /api/register | X-Registration-Key required; name, email, password; token, 201 |
-| POST | /api/login | Email and password; token, 200 |
-| GET | /api/users/me | Bearer token; identity without password fields, 200 |
-| GET | /api/trips | Public trip collection, 200 |
-| GET | /api/trips/:tripCode | Public individual trip, 200 |
-| POST | /api/trips | Bearer token; creates trip, 201 |
-| PUT | /api/trips/:tripCode | Bearer token; updates trip, 200 |
-| DELETE | /api/trips/:tripCode | Bearer token; removes trip, 204 |
+## Architecture and authentication
 
-POST and PUT trip bodies contain code, name, length, start, resort, perPerson,
-image, and description as strings. Use an ISO date and nonnegative decimal
-price. PUT supplies every field and retains the URL's trip code.
-Errors use 400 for invalid input, 401 for invalid/missing authentication,
-403 for unauthorized registration, 404 for missing trips, 409 for duplicates,
-and 500 for unexpected server failures.
+app_server contains public MVC routes, controllers, HBS views, and partials.
+public contains shared static images, CSS, and the booking-total script.
+app_api contains REST routes, controllers, models, and authentication middleware.
+app_admin/src/app contains Angular components, typed data, and services.
 
-This admin application requires the locally generated ADMIN_REGISTRATION_KEY
-in the X-Registration-Key header to register another administrator. The key
-is never sent to the SPA. Local setup provisions the initial account directly.
+Trip stores the package fields plus location and an itinerary array of
+{day, title, details}. User stores identity, role, salt, and password hash.
+Booking stores customer reference, unique request ID, confirmation number,
+status, monetary amounts in cents, and a snapshot of the trip and activities.
+Unique indexes prevent duplicate confirmed reservations and repeated requests.
+Repeated identical submissions return the existing reservation rather than
+creating a second one; reusing a request ID for different details returns 409.
 
-.env.example lists configuration variables. MONGODB_URI overrides the database
-connection; API_BASE_URL overrides the public controller's API address.
-Adjust app_admin/proxy.conf.json when changing the Express port.
-.env, database files, dependencies, and build caches are excluded from Git and ZIP.
+Passport Local checks salted scrypt password hashes. jsonwebtoken signs one-hour
+JWTs with separate admin/customer audiences; middleware also verifies the user's
+current database role. Administrative methods require administrator tokens.
+Private X-Registration-Key is required for administrator registration.
 
-## Data and verification
+The Angular admin stores its token in sessionStorage and sends bearer headers.
+The public website uses an HttpOnly, SameSite=Lax authentication cookie and
+signed-cookie CSRF tokens on every state-changing HTML form. Public controllers
+call the API on the customer's behalf. Customer account pages use no-store
+caching. Sign out clears browser credentials; issued tokens expire after one
+hour. Use HTTPS for deployment so authentication cookies are marked Secure.
 
-data/trips.json contains four fictional packages. npm run seed validates and
-upserts these by code without deleting other trips. User records are created
-by setup-auth or authorized registration and are not part of the source ZIP.
+.env.example lists local configuration. MONGODB_URI overrides the connection;
+API_BASE_URL overrides the public controller's API address. Set
+app_admin/proxy.conf.json to match the Express port. .env, installed
+dependencies, database files, and build caches are excluded from the ZIP.
 
-Import postman/Travlr-Module7.postman_collection.json into Postman. Create an
-environment with registrationKey set to ADMIN_REGISTRATION_KEY from your local
-.env. Set baseUrl to http://localhost:3000. Run the complete collection: it
-creates a uniquely named mock admin, signs in, tests authorized CRUD using
-temporary trip code AUTH7TEST, and removes that trip. It also tests missing
-credentials, duplicate registration, invalid tokens, and unauthenticated writes.
-The mock admin remains available for database inspection. To rerun the older
-Module Six collection, set its token variable to a current login token.
+## REST endpoints
 
-Verified December 20, 2026:
+Public:
 
-- Module Seven Postman collection ran through Newman: 18 requests and 21
-  assertions passed.
-- Angular production build completed successfully.
-- Browser verified rejected login, successful login, trip creation, editing,
-  saved price update, logout, and protected-route redirection.
-- API tests verified authenticated deletion and public trip retrieval.
-- Temporary browser trip BROWSER7TEST was removed after verification.
+    GET  /api/trips?location=Belize&minPrice=1000&maxPrice=1500
+    GET  /api/trips/:tripCode
+    POST /api/customer/register
+    POST /api/customer/login
+    POST /api/login
+    POST /api/register                    (private registration key)
 
-This course implementation uses a single administrator access level. Logout
-clears the browser session; issued tokens otherwise expire after one hour.
+Customer bearer token:
+
+    GET  /api/customer/me
+    GET  /api/customer/bookings
+    POST /api/customer/bookings
+    GET  /api/customer/bookings/:bookingId
+    PUT  /api/customer/bookings/:bookingId/cancel
+
+Administrator bearer token:
+
+    GET    /api/users/me
+    POST   /api/trips
+    PUT    /api/trips/:tripCode
+    DELETE /api/trips/:tripCode
+    GET    /api/admin/customers
+    PUT    /api/admin/customers/:customerId
+    GET    /api/admin/bookings
+    PUT    /api/admin/bookings/:bookingId/cancel
+
+Trip POST/PUT requires code, name, length, start (ISO date), resort, perPerson
+(decimal string), image, and description. location and itinerary extend that
+contract; omitted extensions are preserved on updates for older clients.
+The Angular form requires a location and at least one activity.
+
+Booking POST body: tripCode (string), partySize (integer), expectedPriceCents
+(integer from the displayed price), requestId (16–64 letters/numbers/hyphens/
+underscores, such as a UUID). The server ignores client totals and identity.
+Customer contact PUT accepts only name and email.
+
+Responses: GET/PUT 200, creation 201, deletion 204. Validation errors use 400,
+invalid authentication 401, prohibited operations/CSRF 403, missing records
+404, conflicting prices/duplicates/unavailable departures 409, and unexpected
+server failures 500. Public service outages return 502.
+
+## Sample data and testing
+
+data/trips.json contains four trips with locations and dated activity schedules.
+npm run seed validates and upserts by trip code without deleting other trips.
+Customer accounts and reservations are created through the UI or test API;
+credentials and database exports are not included in the source ZIP.
+
+Import postman/Travlr-Final.postman_collection.json and the Module Seven
+collection into Postman. Set baseUrl to http://localhost:3000 and set an
+environment variable registrationKey to ADMIN_REGISTRATION_KEY from local .env.
+Run each full collection. The final collection creates unique mock accounts,
+a temporary catalog trip, and cancelled bookings for inspection. It removes
+its catalog trip. Reset the stamp variable before another Postman run to use
+new accounts. The Module Six collection requires a current admin token.
+
+Verification on December 20, 2026:
+
+- Final Postman collection through Newman: 45 requests, 58 assertions passed.
+- Module Seven regression: 18 requests, 21 assertions passed.
+- Final checks include combined numeric search, empty/invalid filters, role
+  separation, ownership isolation, authoritative totals, quote changes,
+  duplicate/repeated submissions, cancellation/rebooking, past departures,
+  saved snapshots after catalog edits/deletion, and CSRF rejection.
+- Browser verified combined search, registration, two-traveler total and booking,
+  dated itinerary, logout and sign-in persistence, cancellation, administrator
+  customer editing, and save of destination and itinerary form fields.
+- Angular production compilation succeeded with the bundle-size and Bootstrap
+  selector warnings noted in the SDD. Local functional tests do not establish
+  production capacity or external reservation-provider availability.
+
+The completed design document is included at docs/Software-Design-Document.docx.
+It retains the course template and includes customer/admin architecture,
+sequence diagrams, all 19 API endpoint entries, screenshots, and test evidence.

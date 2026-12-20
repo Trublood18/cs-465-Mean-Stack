@@ -8,6 +8,7 @@ const userSchema = new mongoose.Schema({
   email: { type: String, required: true, unique: true, lowercase: true, trim: true,
     maxlength: 254, match: /^[^\s@]+@[^\s@]+\.[^\s@]+$/ },
   name: { type: String, required: true, trim: true, maxlength: 100 },
+  role: { type: String, enum: ['admin', 'customer'], default: 'customer', required: true },
   hash: { type: String, required: true, select: false },
   salt: { type: String, required: true, select: false }
 });
@@ -26,7 +27,7 @@ userSchema.methods.validPassword = async function(password) {
 userSchema.methods.generateJWT = function() {
   return jwt.sign({ email: this.email, name: this.name }, process.env.JWT_SECRET, {
     algorithm: 'HS256', expiresIn: '1h', subject: String(this._id),
-    issuer: 'travlr-api', audience: 'travlr-admin'
+    issuer: 'travlr-api', audience: this.role === 'admin' ? 'travlr-admin' : 'travlr-customer'
   });
 };
 

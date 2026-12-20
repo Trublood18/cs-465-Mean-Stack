@@ -6,6 +6,12 @@ const tripSchema = new mongoose.Schema({
   length: { type: String, required: true, trim: true },
   start: { type: Date, required: true },
   resort: { type: String, required: true, trim: true },
+  location: { type: String, trim: true, maxlength: 120, default: '' },
+  itinerary: [{ _id: false,
+    day: { type: Number, min: 1, max: 90, required: true, validate: Number.isInteger },
+    title: { type: String, required: true, trim: true, maxlength: 120 },
+    details: { type: String, required: true, trim: true, maxlength: 1000 }
+  }],
   perPerson: { type: String, required: true, match: /^\d+(\.\d{1,2})?$/ },
   image: { type: String, required: true, trim: true },
   description: { type: String, required: true, trim: true }

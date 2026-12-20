@@ -1,0 +1,14 @@
+<main id="contents" class="customer-panel account-panel">
+  <h1>{{#if registering}}Create your customer account{{else}}Welcome back{{/if}}</h1>
+  <p>Save your reservations and revisit your trip itineraries anytime.</p>
+  {{#if error}}<p role="alert" class="customer-error">{{error}}</p>{{/if}}
+  <form method="post" action="{{#if registering}}/account/register{{else}}/account/login{{/if}}" class="customer-form">
+    <input type="hidden" name="_csrf" value="{{csrf}}"><input type="hidden" name="returnTo" value="{{returnTo}}">
+    {{#if registering}}<label for="name">Full name</label><input id="name" name="name" required maxlength="100" autocomplete="name" value="{{name}}">{{/if}}
+    <label for="email">Email</label><input id="email" type="email" name="email" required maxlength="254" autocomplete="username" value="{{email}}">
+    <label for="password">Password</label><input id="password" name="password" type="password" required minlength="12" maxlength="512" autocomplete="{{#if registering}}new-password{{else}}current-password{{/if}}">
+    <p class="form-hint">Use at least 12 characters.</p><button type="submit">{{#if registering}}Create account{{else}}Sign in{{/if}}</button>
+  </form>
+  {{#if registering}}<p>Already registered? <a href="/account/login?next={{returnTo}}">Sign in</a>.</p>
+  {{else}}<p>New to Travlr? <a href="/account/register?next={{returnTo}}">Create an account</a>.</p>{{/if}}
+</main>

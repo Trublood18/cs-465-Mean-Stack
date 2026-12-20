@@ -33,13 +33,17 @@ hbs.registerPartials(path.join(viewsPath, 'partials'));
 app.use(logger('dev'));
 app.use(express.json());
 app.use(express.urlencoded({ extended: false }));
-app.use(cookieParser());
+app.use(cookieParser(process.env.JWT_SECRET));
 app.use(passport.initialize());
 
 
 app.use('/api', apiRouter);
+app.use(require('./app_server/controllers/customer').middleware);
+app.use('/account', require('./app_server/routes/customer'));
 app.use('/', indexRouter);
 app.use('/travel', travelRouter);
+app.get('/travel.html', (req, res) => res.redirect('/travel'));
+app.get('/index.html', (req, res) => res.redirect('/'));
 app.use(express.static(path.join(__dirname, 'public')));
 app.use('/users', usersRouter);
 

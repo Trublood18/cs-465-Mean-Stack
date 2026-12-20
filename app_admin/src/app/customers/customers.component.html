@@ -1,0 +1,21 @@
+<h1>Customers and reservations</h1><p class="text-secondary">Maintain customer contact details and review their saved reservations.</p>
+<p *ngIf="error" class="alert alert-danger" role="alert">{{error}}</p><p *ngIf="message" class="alert alert-success" role="status">{{message}}</p>
+<form *ngIf="draft" #customerForm="ngForm" (ngSubmit)="save()" class="card p-4 mb-4">
+  <h2 class="h5">Edit customer</h2><label for="customer-name" class="form-label">Customer name</label>
+  <input id="customer-name" name="name" [(ngModel)]="draft.name" required maxlength="100" class="form-control mb-3">
+  <label for="customer-email" class="form-label">Customer email</label><input id="customer-email" name="email" [(ngModel)]="draft.email" type="email" email required maxlength="254" class="form-control mb-3">
+  <div><button type="submit" class="btn btn-primary me-2" [disabled]="busy || customerForm.invalid">Save customer</button><button type="button" class="btn btn-outline-secondary" (click)="draft=null">Cancel edit</button></div>
+</form>
+<h2 class="h4">Customer directory</h2><div class="table-responsive"><table class="table bg-white">
+  <thead><tr><th scope="col">Name</th><th scope="col">Email</th><th scope="col">Action</th></tr></thead>
+  <tbody><tr *ngFor="let customer of customers"><td>{{customer.name}}</td><td>{{customer.email}}</td><td><button type="button" class="btn btn-sm btn-outline-primary" (click)="edit(customer)" [attr.aria-label]="'Edit customer '+customer.name">Edit</button></td></tr></tbody>
+</table></div><p *ngIf="!customers.length">No customer accounts yet.</p>
+<h2 class="h4 mt-5">Reservations</h2><article *ngFor="let booking of bookings" class="card border-0 shadow-sm p-4 my-3">
+  <h3 class="h5">{{booking.trip.name}}</h3><p>{{booking.customer?.name || 'Customer unavailable'}} — {{booking.customer?.email}}</p>
+  <p>{{booking.trip.location}} — {{booking.trip.start | date:'mediumDate':'UTC'}} — {{booking.partySize}} traveler(s)</p>
+  <p>Total: {{booking.totalCents / 100 | currency:'USD'}} — <strong>{{booking.status}}</strong></p><p class="small text-break">{{booking.confirmation}}</p>
+  <div *ngIf="booking.status==='confirmed'">
+    <button *ngIf="pendingBooking!==booking._id" type="button" class="btn btn-outline-danger" (click)="pendingBooking=booking._id">Cancel reservation</button>
+    <div *ngIf="pendingBooking===booking._id"><p>Cancel this customer's reservation? The itinerary will remain available.</p><button type="button" class="btn btn-danger me-2" [disabled]="busy" (click)="cancel(booking._id)">Confirm cancellation</button><button type="button" class="btn btn-outline-secondary" (click)="pendingBooking=''">Keep reservation</button></div>
+  </div>
+</article><p *ngIf="!bookings.length">No reservations yet.</p>
