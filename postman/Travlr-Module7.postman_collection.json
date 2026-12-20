@@ -1,0 +1,620 @@
+{
+  "info": {
+    "name": "Travlr Module Seven Security",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:3000"
+    },
+    {
+      "key": "registrationKey",
+      "value": ""
+    },
+    {
+      "key": "token",
+      "value": ""
+    },
+    {
+      "key": "testEmail",
+      "value": ""
+    }
+  ],
+  "event": [
+    {
+      "listen": "prerequest",
+      "script": {
+        "exec": [
+          "if (!pm.collectionVariables.get(\"testEmail\")) pm.collectionVariables.set(\"testEmail\",\"postman7-\"+Date.now()+\"@travlr.example\");"
+        ]
+      }
+    }
+  ],
+  "item": [
+    {
+      "name": "Public collection remains available",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/trips",
+        "auth": {
+          "type": "noauth"
+        },
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ]
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP status\",()=>pm.response.to.have.status(200));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Unauthenticated POST",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/api/trips",
+        "auth": {
+          "type": "noauth"
+        },
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"code\":\"AUTH7TEST\",\"name\":\"Authenticated Trip\",\"length\":\"4 nights\",\"start\":\"2027-08-01T00:00:00.000Z\",\"resort\":\"Test Resort\",\"perPerson\":\"900.00\",\"image\":\"reef1.jpg\",\"description\":\"Temporary security test trip.\"}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP status\",()=>pm.response.to.have.status(401));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Unauthenticated PUT",
+      "request": {
+        "method": "PUT",
+        "url": "{{baseUrl}}/api/trips/GALE202701",
+        "auth": {
+          "type": "noauth"
+        },
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"code\":\"AUTH7TEST\",\"name\":\"Authenticated Trip\",\"length\":\"4 nights\",\"start\":\"2027-08-01T00:00:00.000Z\",\"resort\":\"Test Resort\",\"perPerson\":\"900.00\",\"image\":\"reef1.jpg\",\"description\":\"Temporary security test trip.\"}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP status\",()=>pm.response.to.have.status(401));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Unauthenticated DELETE",
+      "request": {
+        "method": "DELETE",
+        "url": "{{baseUrl}}/api/trips/GALE202701",
+        "auth": {
+          "type": "noauth"
+        },
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ]
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP status\",()=>pm.response.to.have.status(401));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Registration requires private key",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/api/register",
+        "auth": {
+          "type": "noauth"
+        },
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"name\":\"Postman Security Test\",\"email\":\"{{testEmail}}\",\"password\":\"MockPassword!2026\"}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP status\",()=>pm.response.to.have.status(403));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Register mock admin",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/api/register",
+        "auth": {
+          "type": "noauth"
+        },
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "X-Registration-Key",
+            "value": "{{registrationKey}}"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"name\":\"Postman Security Test\",\"email\":\"{{testEmail}}\",\"password\":\"MockPassword!2026\"}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP status\",()=>pm.response.to.have.status(201));",
+              "pm.test(\"Token issued\",()=>pm.expect(pm.response.json().token).to.be.a(\"string\"));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Duplicate email rejected",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/api/register",
+        "auth": {
+          "type": "noauth"
+        },
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "X-Registration-Key",
+            "value": "{{registrationKey}}"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"name\":\"Postman Security Test\",\"email\":\"{{testEmail}}\",\"password\":\"MockPassword!2026\"}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP status\",()=>pm.response.to.have.status(409));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Short password rejected",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/api/register",
+        "auth": {
+          "type": "noauth"
+        },
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "X-Registration-Key",
+            "value": "{{registrationKey}}"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"name\":\"Postman Security Test\",\"email\":\"{{testEmail}}\",\"password\":\"short\"}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP status\",()=>pm.response.to.have.status(400));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Wrong login rejected",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/api/login",
+        "auth": {
+          "type": "noauth"
+        },
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"email\":\"{{testEmail}}\",\"password\":\"WrongPassword!2026\"}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP status\",()=>pm.response.to.have.status(401));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Missing login fields rejected",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/api/login",
+        "auth": {
+          "type": "noauth"
+        },
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"email\":\"{{testEmail}}\"}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP status\",()=>pm.response.to.have.status(400));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Log in mock admin",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/api/login",
+        "auth": {
+          "type": "noauth"
+        },
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"email\":\"{{testEmail}}\",\"password\":\"MockPassword!2026\"}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP status\",()=>pm.response.to.have.status(200));",
+              "pm.collectionVariables.set(\"token\",pm.response.json().token);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Current user excludes secrets",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/users/me",
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{token}}",
+              "type": "string"
+            }
+          ]
+        },
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ]
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP status\",()=>pm.response.to.have.status(200));",
+              "pm.test(\"Identity only\",()=>{const u=pm.response.json();pm.expect(u.email).to.eql(pm.collectionVariables.get(\"testEmail\"));pm.expect(u).not.to.have.property(\"hash\");pm.expect(u).not.to.have.property(\"salt\");});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Authenticated create",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/api/trips",
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{token}}",
+              "type": "string"
+            }
+          ]
+        },
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"code\":\"AUTH7TEST\",\"name\":\"Authenticated Trip\",\"length\":\"4 nights\",\"start\":\"2027-08-01T00:00:00.000Z\",\"resort\":\"Test Resort\",\"perPerson\":\"900.00\",\"image\":\"reef1.jpg\",\"description\":\"Temporary security test trip.\"}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP status\",()=>pm.response.to.have.status(201));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Authenticated update",
+      "request": {
+        "method": "PUT",
+        "url": "{{baseUrl}}/api/trips/AUTH7TEST",
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{token}}",
+              "type": "string"
+            }
+          ]
+        },
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"code\":\"AUTH7TEST\",\"name\":\"Updated Authenticated Trip\",\"length\":\"4 nights\",\"start\":\"2027-08-01T00:00:00.000Z\",\"resort\":\"Test Resort\",\"perPerson\":\"900.00\",\"image\":\"reef1.jpg\",\"description\":\"Temporary security test trip.\"}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP status\",()=>pm.response.to.have.status(200));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Read saved update",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/trips/AUTH7TEST",
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{token}}",
+              "type": "string"
+            }
+          ]
+        },
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ]
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP status\",()=>pm.response.to.have.status(200));",
+              "pm.test(\"Update persisted\",()=>pm.expect(pm.response.json().name).to.eql(\"Updated Authenticated Trip\"));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Authenticated delete",
+      "request": {
+        "method": "DELETE",
+        "url": "{{baseUrl}}/api/trips/AUTH7TEST",
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{token}}",
+              "type": "string"
+            }
+          ]
+        },
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ]
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP status\",()=>pm.response.to.have.status(204));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Deletion verified",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/trips/AUTH7TEST",
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{token}}",
+              "type": "string"
+            }
+          ]
+        },
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ]
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP status\",()=>pm.response.to.have.status(404));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Invalid token rejected",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/users/me",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer invalid-token"
+          }
+        ]
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"401\",()=>pm.response.to.have.status(401));"
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

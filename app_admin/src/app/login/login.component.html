@@ -1,0 +1,13 @@
+<section class="mx-auto" style="max-width: 460px">
+  <h1>Administrator login</h1>
+  <p class="text-secondary">Sign in to manage Travlr Getaways trips.</p>
+  <div *ngIf="error" class="alert alert-danger" role="alert">{{ error }}</div>
+  <form class="card border-0 shadow-sm p-4" [formGroup]="form" (ngSubmit)="login()">
+    <label for="email" class="form-label">Email</label>
+    <input id="email" type="email" autocomplete="username" class="form-control mb-3" formControlName="email">
+    <label for="password" class="form-label">Password</label>
+    <input id="password" type="password" autocomplete="current-password" class="form-control mb-3" formControlName="password">
+    <p *ngIf="form.invalid && form.touched" class="text-danger" role="alert">Enter your email and password.</p>
+    <button type="submit" class="btn btn-primary" [disabled]="busy">{{ busy ? 'Signing in…' : 'Log in' }}</button>
+  </form>
+</section>

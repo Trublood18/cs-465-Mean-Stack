@@ -1,6 +1,11 @@
 const express = require('express');
 const router = express.Router();
 const trips = require('../controllers/trips');
+const authentication = require('../controllers/authentication');
+const auth = require('../middleware/auth');
+router.post('/register', authentication.register);
+router.post('/login', authentication.login);
+router.get('/users/me', auth, authentication.currentUser);
 
 router.param('tripCode', function(req, res, next, tripCode) {
   if (!/^[A-Za-z0-9_-]{1,64}$/.test(tripCode)) {
@@ -9,11 +14,11 @@ router.param('tripCode', function(req, res, next, tripCode) {
   next();
 });
 
-router.route('/trips').get(trips.tripsList).post(trips.tripsAdd);
+router.route('/trips').get(trips.tripsList).post(auth, trips.tripsAdd);
 router.route('/trips/:tripCode')
   .get(trips.tripsFindByCode)
-  .put(trips.tripsUpdate)
-  .delete(trips.tripsDelete);
+  .put(auth, trips.tripsUpdate)
+  .delete(auth, trips.tripsDelete);
 
 router.use(function(req, res) {
   res.status(404).json({ message: 'API endpoint not found.' });
